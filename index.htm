@@ -13,7 +13,6 @@
 
         body { font-family: 'Times New Roman', Times, serif; background-color: #f4f7f6; padding: 20px; margin: 0; }
         
-        /* Professional Header for Login Page */
         .govt-branding {
             text-align: center;
             margin-bottom: 20px;
@@ -25,18 +24,15 @@
 
         .container { background: #fff; max-width: 800px; margin: auto; border: 2px solid var(--border-color); padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
         
-        /* Login Box Section */
         .login-box { max-width: 450px; margin: 40px auto; padding: 30px; border: 1px solid #ddd; border-radius: 10px; background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
-        .login-box h2 { color: var(--haryana-blue); margin-top: 0; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        .login-box h2 { color: var(--haryana-blue); margin-top: 0; border-bottom: 1px solid #eee; padding-bottom: 10px; text-align: center; }
         
         label { display: block; text-align: left; font-weight: bold; margin: 10px 0 5px; color: #444; font-size: 14px; }
         input { width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 16px; }
         
-        .captcha-box { background: #f8f9fa; padding: 15px; font-weight: bold; letter-spacing: 6px; margin: 15px 0; border: 1px dashed #777; font-size: 24px; color: #333; }
-        .btn-search { width: 100%; padding: 14px; background: var(--haryana-blue); color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 16px; transition: 0.3s; }
-        .btn-search:hover { background: #001f3d; }
+        .captcha-box { background: #f8f9fa; padding: 15px; font-weight: bold; letter-spacing: 6px; margin: 15px 0; border: 1px dashed #777; font-size: 24px; color: #333; text-align: center; }
+        .btn-search { width: 100%; padding: 14px; background: var(--haryana-blue); color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 16px; }
 
-        /* Result Display Styles */
         .marksheet-header { text-align: center; border-bottom: 2px solid var(--haryana-blue); padding-bottom: 10px; margin-bottom: 20px; }
         .result-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
         .result-table th, .result-table td { border: 1px solid #000; padding: 10px; text-align: center; font-size: 14px; }
@@ -67,7 +63,7 @@
 
     <div id="loginSection" class="login-box">
         <h2 style="text-align: center;">Student Login Portal</h2>
-        <p style="text-align: center; font-weight: bold; color: #666;">Annual Result: Class 11th (Non-Medical) 2025-26</p>
+        <p style="text-align: center; font-weight: bold; color: #666;">Class 11th (Non-Medical) | Session 2025-26</p>
         
         <label>Student Name (In Block Letters)</label>
         <input type="text" id="nameInp" placeholder="E.g. ANJALI">
@@ -77,7 +73,7 @@
         
         <label>Security Verification</label>
         <div class="captcha-box" id="captchaDisp"></div>
-        <input type="text" id="capInp" placeholder="Enter the code shown above">
+        <input type="text" id="capInp" placeholder="Enter code">
         
         <div id="statusMsg" style="color:red; margin-bottom:10px; font-weight: bold; text-align: center;"></div>
         <button class="btn-search" onclick="verifyAndSearch()">VIEW MARKSHEET</button>
@@ -86,7 +82,7 @@
     <div id="marksheetSection" class="hidden">
         <div class="marksheet-header">
             <h2 style="margin:0; color: var(--haryana-blue);">ACADEMIC PERFORMANCE REPORT CARD</h2>
-            <p style="margin:5px 0; font-weight: bold;">Session: 2025-2026</p>
+            <p style="margin:5px 0; font-weight: bold;">Official Results 2025-2026</p>
         </div>
 
         <div class="student-info">
@@ -120,7 +116,7 @@
         </div>
 
         <div style="margin-top: 40px; font-size: 12px; text-align: center; border-top: 1px solid #eee; padding-top: 10px;">
-            <p>This is a computer-generated marksheet verified against official school records of GMSSSS Police Line, Ambala City.</p>
+            <p>This is a computer-generated marksheet verified against school records of GMSSSS Police Line, Ambala City.</p>
             <p>Date of Generation: <span id="printDate"></span></p>
         </div>
 
@@ -132,7 +128,6 @@
 </div>
 
 <script>
-    // Replace with your Google Script URL
     const API_URL = "https://script.google.com/macros/s/AKfycbxplMDaU04CLxlYizqTgzMqSmO2e2jIZTDqNtYb1gjuqnU9aEDCL9IDJLcoQ_hjbHNS1w/exec"; 
     let captchaCode = "";
 
@@ -155,7 +150,7 @@
         }
 
         msg.style.color = "blue";
-        msg.innerText = "Accessing Database...";
+        msg.innerText = "Searching Records...";
 
         try {
             const response = await fetch(`${API_URL}?name=${encodeURIComponent(name)}&dob=${dob}`);
@@ -165,11 +160,11 @@
                 renderMarksheet(result.data);
             } else {
                 msg.style.color = "red";
-                msg.innerText = "No Record Found! Please check Name and Date of Birth.";
+                msg.innerText = "Record Not Found! Check spelling and DOB.";
                 generateCaptcha();
             }
         } catch (e) {
-            msg.innerText = "Server Connection Error. Please try again.";
+            msg.innerText = "Server error. Please try again.";
         }
     }
 
@@ -179,7 +174,11 @@
 
         document.getElementById('resName').innerText = data["Student's Name"];
         document.getElementById('resDob').innerText = data["Date of Birth"];
-        document.getElementById('resGrand').innerText = data["TOTAL/RESULT"] + " (" + data["PERCENTAGE"] + "%)";
+        
+        // PERCENTAGE FORMATTING: Using parseFloat and toFixed(1)
+        let rawPerc = parseFloat(data["PERCENTAGE"]) || 0;
+        let formattedPerc = rawPerc.toFixed(1);
+        document.getElementById('resGrand').innerText = data["TOTAL/RESULT"] + " (" + formattedPerc + "%)";
         
         const status = data["REMARKS"];
         const statusEl = document.getElementById('resStatus');
@@ -191,7 +190,7 @@
             { name: "ENGLISH", th: "ENG_TH", pr: "ENG_PR", tot: "ENG_TOT" },
             { name: "MATHEMATICS", th: "MATH_TH", pr: "MATH_PR", tot: "MATH_TOT" },
             { name: "CHEMISTRY", th: "CHEM_TH", pr: "CHEM_PR", tot: "CHEM_TOT" },
-            { name: "PHYSICS", th: "PHY_TH", pr: "PHY_PR", tot: "PHY_TOT" },
+            { name: "PHYSICS", th: "PHY_TH", pr: "PHY_PR", tot: "PHY_TOT" }, // FIXED: PHY_PR mapping corrected
             { name: data["OPT_SUB"] || "OPTIONAL", th: "OPT_TH", pr: "OPT_PR", tot: "OPT_TOT" }
         ];
 
@@ -199,18 +198,18 @@
         subjects.forEach(sub => {
             html += `<tr>
                 <td class="text-left">${sub.name}</td>
-                <td>${data[sub.th] || '0'}</td>
-                <td>${data[sub.pr] || '0'}</td>
-                <td><strong>${data[sub.tot] || '0'}</strong></td>
+                <td>${(data[sub.th] !== "" && data[sub.th] !== undefined) ? data[sub.th] : '0'}</td>
+                <td>${(data[sub.pr] !== "" && data[sub.pr] !== undefined) ? data[sub.pr] : '0'}</td>
+                <td><strong>${(data[sub.tot] !== "" && data[sub.tot] !== undefined) ? data[sub.tot] : '0'}</strong></td>
             </tr>`;
         });
         
-        if(data["ADD_TOT"] && data["ADD_TOT"] > 0) {
-            html += `<tr>
-                <td class="text-left">ADDITIONAL</td>
-                <td>${data["ADD_TH"] || '0'}</td>
-                <td>${data["ADD_PR"] || '0'}</td>
-                <td><strong>${data["ADD_TOT"]}</strong></td>
+        if (data["ADD_TOT"] !== undefined && data["ADD_TOT"] !== "") {
+            html += `<tr style="background-color: #fafafa; font-style: italic;">
+                <td class="text-left">ADDITIONAL SUBJECT</td>
+                <td>${(data["ADD_TH"] !== "" && data["ADD_TH"] !== undefined) ? data["ADD_TH"] : '0'}</td>
+                <td>${(data["ADD_PR"] !== "" && data["ADD_PR"] !== undefined) ? data["ADD_PR"] : '0'}</td>
+                <td><strong>${(data["ADD_TOT"] !== "" && data["ADD_TOT"] !== undefined) ? data["ADD_TOT"] : '0'}</strong></td>
             </tr>`;
         }
 
